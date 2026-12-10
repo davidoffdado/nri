@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nature Relationship Index, grafici</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1a171b; --ink2: #555555; --muted: #7a7672;
+    --blu: #234357; --blu2: #356e89; --blu3: #b9cfdb;
+    --sabbia: #d1c0af; --sabbia2: #ad9a88; --carta: #f6eee6;
+    --ita: #c4441c; --grid: #ece0d4; --bg: #ffffff;
+    --serif: "sole_headline", Georgia, Times, "Times New Roman", serif;
+    --sans: "Montserrat", Arial, "Helvetica Neue", Helvetica, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 5vw, 38px); line-height: 1.1; margin: 0 0 10px; }
+  .intro { color: var(--ink2); margin: 0 0 8px; padding-bottom: 18px; border-bottom: 1px solid var(--grid); }
+  section.grafico { margin: 48px 0; }
+  h2 { font-family: var(--serif); font-weight: 700; font-size: 23px; line-height: 1.2; margin: 0 0 6px; color: var(--ink); }
+  .sub { color: var(--ink2); font-size: 14.5px; margin: 0 0 14px; }
+  .nota { color: var(--muted); font-size: 12px; line-height: 1.45; margin-top: 12px; }
+  section.grafico > p.nota:last-of-type::after { content: " Grafico: David Ruffini."; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: var(--sans); }
+  .asse text { fill: var(--ink2); font-size: 12px; }
+  .asse-titolo { fill: var(--ink2); font-size: 12px; }
+  .etich { font-size: 12px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  .comandi { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 10px; font-size: 13px; color: var(--ink2); }
+  .comandi select { font: 500 13px var(--sans); padding: 6px 8px; border: 1px solid var(--sabbia2); background: #fff; color: var(--ink); border-radius: 0; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink2); margin: 0 0 8px; }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .legenda i.barra { width: 18px; height: 6px; border-radius: 3px; }
+  #tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid var(--sabbia); box-shadow: 0 3px 10px rgba(35,67,87,.12);
+         padding: 8px 10px; font-size: 13px; line-height: 1.4; max-width: min(270px, calc(100vw - 16px)); opacity: 0; transition: opacity .1s; z-index: 10; }
+  #tip b { display: block; margin-bottom: 3px; font-size: 13.5px; }
+  #tip .r { display: flex; justify-content: space-between; gap: 14px; color: var(--ink2); }
+  #tip .r span:last-child { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #tip .r.su span { color: var(--blu2); }
+  /* gruppi di reddito: tre pannelli affiancati, uno sotto l'altro sui telefoni */
+  .pannelli { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  @media (max-width: 600px) { .pannelli { grid-template-columns: 1fr; gap: 18px; } }
+  .pannello h3 { font-size: 13px; font-weight: 700; margin: 0 0 8px; line-height: 1.3; min-height: 2.6em; }
+  @media (max-width: 600px) { .pannello h3 { min-height: 0; } }
+  .riga { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; height: 30px; font-size: 12.5px; cursor: default; }
+  .riga .bar { position: relative; height: 16px; }
+  .riga .bar div { height: 100%; background: var(--blu2); border-radius: 0 2px 2px 0; }
+  .riga .bar span { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .riga:hover .bar div { background: var(--blu); }
+  .incorpora { margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .incorpora button { font: 600 12px var(--sans); background: #fff; color: var(--blu); border: 1px solid var(--blu); padding: 6px 11px; cursor: pointer; }
+  .incorpora button:hover { background: var(--blu); color: #fff; }
+  .incorpora textarea { flex: 1 1 100%; height: 70px; font: 11.5px/1.4 ui-monospace, Consolas, monospace; color: var(--ink2); border: 1px solid var(--grid); padding: 6px; display: none; }
+  body.embed main { padding: 4px 8px 8px; max-width: none; }
+  body.embed h1, body.embed .intro, body.embed .incorpora, body.embed section.grafico:not(.attivo) { display: none; }
+  body.embed section.grafico { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nature Relationship Index</h1>
+  <p class="intro">Grafici interattivi su dati Undp, Human Development Report 2026. Sotto ogni grafico c'è il codice per incorporarlo.</p>
+
+  <section class="grafico" id="g-reddito">
+    <h2>Il rapporto con la natura dipende poco dalla ricchezza</h2>
+    <p class="sub">Punteggio nel Nature Relationship Index (da 0, il peggiore, a 1, il migliore) e reddito nazionale lordo pro capite di 152 paesi</p>
+    <div class="comandi"><label for="cerca-reddito">Cerca un paese</label><select id="cerca-reddito"><option value="">-</option></select></div>
+    <div class="chart"></div>
+    <p class="nota">Fonte: elaborazione su dati Undp, Human Development Report 2026. Reddito in dollari a parità di potere d'acquisto, su scala logaritmica: a distanze uguali corrispondono rapporti uguali. La correlazione (di Spearman) tra punteggio e reddito è 0,12.</p>
+  </section>
+
+  <section class="grafico" id="g-gruppi">
+    <h2>Paesi ricchi e paesi poveri hanno problemi opposti</h2>
+    <p class="sub">Valore mediano di tre indicatori in quattro gruppi di 38 paesi, ordinati per reddito pro capite</p>
+    <div class="pannelli"></div>
+    <p class="nota">Fonte: elaborazione su dati Undp, Human Development Report 2026. Spazio pubblico: parchi, ma anche piazze e strade, entro 400 metri; dati quasi tutti del 2020. Habitat: quota di popolazione che vive in territori in cui almeno il 20% della superficie non è costruito né coltivato (2024). CO2: media 2022-2024, il valore più alto tra emissioni prodotte nel paese ed emissioni legate ai consumi.</p>
+  </section>
+
+  <section class="grafico" id="g-fragile">
+    <h2>Basta togliere un ingrediente e la classifica si rimescola</h2>
+    <p class="sub">Posizione dei paesi Ue su 152 nella classifica ufficiale e intervallo tra la migliore e la peggiore in sei versioni alternative dell'indice</p>
+    <div class="legenda">
+      <span><i style="background:var(--blu)"></i>Classifica ufficiale</span>
+      <span><i class="barra" style="background:var(--blu3)"></i>Dalla posizione migliore alla peggiore</span>
+    </div>
+    <div class="chart"></div>
+    <p class="nota">Fonte: elaborazione su dati Undp, Human Development Report 2026. Ogni versione alternativa toglie uno dei sei indicatori e ricalcola il punteggio con la formula ufficiale.</p>
+  </section>
+
+  <section class="grafico" id="g-italia">
+    <h2>L'Italia può essere 19ª o 96ª</h2>
+    <p class="sub">Posizione dell'Italia su 152 paesi nella classifica ufficiale e nelle sei versioni senza uno degli indicatori</p>
+    <div class="chart"></div>
+    <p class="nota">Fonte: elaborazione su dati Undp, Human Development Report 2026. Ogni versione alternativa toglie uno dei sei indicatori e ricalcola il punteggio con la formula ufficiale.</p>
+  </section>
+
+  <section class="grafico" id="g-ue">
+    <h2>L'Italia è tra le ultime in Europa per aria e acqua pulite</h2>
+    <p class="sub">Punteggio dei 27 paesi Ue nei sei indicatori del Nature Relationship Index, da 0 (il peggiore) a 1 (il migliore). Tra parentesi la posizione dell'Italia nell'Ue</p>
+    <div class="comandi"><label for="cerca-ue">Confronta con</label><select id="cerca-ue"><option value="">-</option></select></div>
+    <div class="legenda" id="leg-ue"></div>
+    <div class="chart"></div>
+    <p class="nota">Fonte: Undp, Human Development Report 2026. Un punteggio più alto è sempre migliore: per le emissioni, per esempio, indica meno CO2 per abitante. L'inquinamento dell'acqua è stimato con un modello.</p>
+  </section>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const BASE = 'https://davidoffdado.github.io/nri/';
+const GRAFICI = { reddito: 'g-reddito', gruppi: 'g-gruppi', fragile: 'g-fragile', italia: 'g-italia', ue: 'g-ue' };
+const ALTEZZE = { reddito: 660, gruppi: 560, fragile: 960, italia: 600, ue: 720 };
+
+// Con ?g=nome la pagina mostra un solo grafico e manda la sua altezza alla pagina che la ospita
+const scelto = GRAFICI[new URLSearchParams(location.search).get('g')];
+if (scelto) {
+  document.body.classList.add('embed');
+  document.getElementById(scelto).classList.add('attivo');
+  const invia = () => parent.postMessage({ nriAltezza: Math.ceil(document.querySelector('main').getBoundingClientRect().height), nriGrafico: scelto }, '*');
+  new ResizeObserver(invia).observe(document.querySelector('main'));
+  addEventListener('load', invia);
+} else {
+  Object.entries(GRAFICI).forEach(([nome, id]) => {
+    const titolo = document.querySelector(`#${id} h2`).textContent.replace(/"/g, '&quot;');
+    const codice =
+`<iframe id="nri-${nome}" src="${BASE}?g=${nome}" title="${titolo}" width="100%" height="${ALTEZZE[nome]}" style="border:0;width:100%" scrolling="no" loading="lazy"></iframe>
+<script>addEventListener("message",function(e){if(e.data&&e.data.nriGrafico==="${id}"){document.getElementById("nri-${nome}").style.height=e.data.nriAltezza+"px"}});<\/script>`;
+    const box = document.createElement('div');
+    box.className = 'incorpora';
+    box.innerHTML = '<button type="button">Copia il codice iframe</button><textarea readonly aria-label="Codice iframe"></textarea>';
+    const [btn, area] = box.children;
+    area.value = codice;
+    btn.onclick = () => {
+      navigator.clipboard.writeText(codice).then(() => {
+        btn.textContent = 'Copiato';
+        setTimeout(() => btn.textContent = 'Copia il codice iframe', 1800);
+      }, () => { area.style.display = 'block'; area.select(); });
+    };
+    document.getElementById(id).appendChild(box);
+  });
+}
+
+const C = { ink: '#1a171b', ink2: '#555555', blu: '#234357', blu2: '#356e89', blu3: '#b9cfdb', sabbia: '#d1c0af', sabbia2: '#ad9a88', ita: '#c4441c', grid: '#ece0d4' };
+const IND = [
+  ['spazio_urbano', 'Spazi pubblici in città'],
+  ['paesaggi', 'Habitat dove si vive'],
+  ['clima', 'Emissioni di CO2'],
+  ['consumi', 'Impatto dei consumi sulla biodiversità'],
+  ['habitat_protetti', 'Aree naturali protette'],
+  ['aria_acqua', 'Aria e acqua pulite']
+];
+const dec = (v, n = 2) => v.toLocaleString('it-IT', { minimumFractionDigits: n, maximumFractionDigits: n });
+const int = v => Math.round(v).toLocaleString('it-IT');
+const tip = d3.select('#tip');
+function mostra(ev, html) {
+  tip.html(html).style('opacity', 1);
+  const t = tip.node().getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + t.width > W - 8) x = ev.clientX - t.width - 14;
+  if (y + t.height > H - 8) y = ev.clientY - t.height - 14;
+  tip.style('left', Math.max(8, Math.min(x, W - t.width - 8)) + 'px').style('top', Math.max(8, Math.min(y, H - t.height - 8)) + 'px');
+}
+const nascondi = () => tip.style('opacity', 0);
+const riga = (k, v, cls = '') => `<div class="r ${cls}"><span>${k}</span><span>${v}</span></div>`;
+const larghezza = sel => Math.max(300, Math.min(720, Math.round(document.querySelector(sel + ' .chart, ' + sel + ' .pannelli').clientWidth || 720)));
+const tocco = (sel, html) => sel.on('mousemove', (ev, d) => mostra(ev, html(d))).on('mouseleave', nascondi)
+  .on('touchstart', (ev, d) => mostra(ev.touches[0], html(d)), { passive: true });
+
+Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3.autoType)]).then(([P, G]) => {
+  const ue = P.filter(d => d.ue === 1);
+  const ita = P.find(d => d.iso3 === 'ITA');
+  let cercato = '', confronto = '';
+
+  // 1. Punteggio e reddito
+  d3.select('#cerca-reddito').selectAll('option.p').data(P.slice().sort((a, b) => a.paese.localeCompare(b.paese, 'it')))
+    .join('option').attr('class', 'p').attr('value', d => d.iso3).text(d => d.paese);
+  d3.select('#cerca-reddito').on('change', function () { cercato = this.value; reddito(); });
+  function reddito() {
+    const box = d3.select('#g-reddito .chart').html('');
+    const W = larghezza('#g-reddito'), stretto = W < 520;
+    const H = stretto ? 400 : 460, m = { t: 14, r: 14, b: 44, l: 38 };
+    const svg = box.append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Grafico a dispersione: punteggio e reddito pro capite di 152 paesi. Paesi ricchi e poveri si trovano sia in alto sia in basso.');
+    const x = d3.scaleLog().domain([800, 130000]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0.3, 0.85]).range([H - m.b, m.t]);
+    const tx = stretto ? [1000, 10000, 100000] : [1000, 3000, 10000, 30000, 100000];
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r)
+      .attr('y1', d => y(d)).attr('y2', d => y(d)).attr('stroke', C.grid);
+    svg.append('g').attr('class', 'asse').selectAll('text').data(y.ticks(5)).join('text')
+      .attr('x', m.l - 6).attr('y', d => y(d)).attr('dy', '0.35em').attr('text-anchor', 'end').text(d => dec(d, 1));
+    svg.append('g').attr('class', 'asse').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).tickValues(tx).tickSize(4).tickFormat(d => int(d)))
+      .call(g => g.select('.domain').attr('stroke', C.sabbia2)).call(g => g.selectAll('line').attr('stroke', C.sabbia2));
+    svg.append('text').attr('class', 'asse-titolo').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end')
+      .text('Reddito pro capite (dollari)');
+    const evid = stretto ? ['FIN', 'BEN', 'ITA', 'USA', 'SGP'] : ['FIN', 'BEN', 'ITA', 'USA', 'SGP', 'SWE', 'CHN', 'IND', 'BRA'];
+    const colore = d => d.iso3 === 'ITA' ? C.ita : d.iso3 === cercato ? C.blu : evid.includes(d.iso3) ? C.blu2 : C.sabbia;
+    const ordinati = P.slice().sort((a, b) => (colore(a) === C.sabbia) - (colore(b) === C.sabbia)).reverse();
+    tocco(svg.append('g').selectAll('circle').data(ordinati).join('circle')
+      .attr('cx', d => x(d.rnl_pc)).attr('cy', d => y(d.nri))
+      .attr('r', d => d.iso3 === 'ITA' || d.iso3 === cercato ? 6.5 : colore(d) === C.sabbia ? 4.2 : 5.2)
+      .attr('fill', colore).attr('fill-opacity', d => colore(d) === C.sabbia ? 0.75 : 1).attr('stroke', '#fff').attr('stroke-width', 1),
+      d => `<b>${d.paese}</b>${riga('Posizione', d.posizione + 'ª su 152')}${riga('Punteggio', dec(d.nri))}${riga('Reddito pro capite', int(d.rnl_pc) + ' $')}`);
+    const etichette = P.filter(d => evid.includes(d.iso3) || d.iso3 === cercato);
+    svg.append('g').selectAll('text').data(etichette).join('text').attr('class', 'etich')
+      .attr('x', d => x(d.rnl_pc)).attr('y', d => y(d.nri)).style('pointer-events', 'none')
+      .attr('dy', d => ['ITA', 'BRA', 'IND', 'USA'].includes(d.iso3) ? '1.45em' : '-0.75em')
+      .attr('text-anchor', d => x(d.rnl_pc) > W - 70 ? 'end' : x(d.rnl_pc) < m.l + 40 ? 'start' : 'middle')
+      .style('fill', d => d.iso3 === 'ITA' ? C.ita : C.ink).text(d => d.paese);
+  }
+
+  // 2. Gruppi di reddito
+  function gruppi() {
+    const pannelli = [
+      ['spazio', 'Ha uno spazio pubblico vicino (% di chi vive in città)', v => int(v) + '%', 100],
+      ['habitat', 'Vive in territori con abbastanza habitat (% della popolazione)', v => int(v) + '%', 100],
+      ['co2', 'CO2 per abitante (tonnellate)', v => dec(v, 1), d3.max(G, d => d.co2)]
+    ];
+    const box = d3.select('#g-gruppi .pannelli').html('');
+    pannelli.forEach(([k, titolo, f, max]) => {
+      const p = box.append('div').attr('class', 'pannello');
+      p.append('h3').text(titolo);
+      const r = p.selectAll('div.riga').data(G).join('div').attr('class', 'riga');
+      r.append('span').text(d => d.gruppo);
+      const b = r.append('div').attr('class', 'bar');
+      // la barra più lunga occupa il 75% dello spazio, così l'etichetta ci sta sempre
+      b.append('div').style('width', d => (d[k] / max * 75) + '%');
+      b.append('span').style('left', d => (d[k] / max * 75) + '%').text(d => f(d[k]));
+      tocco(r, d => `<b>${d.gruppo}</b>${riga(titolo.replace(/ \(.*/, ''), f(d[k]))}${riga('Paesi', d.n)}${riga('Reddito pro capite', int(d.reddito_min) + '-' + int(d.reddito_max) + ' $')}`);
+    });
+  }
+
+  // 3. Classifica fragile, paesi Ue
+  const minuscolo = s => s.replace('Emissioni di CO2', 'emissioni di CO2').replace(/^\p{Lu}/u, c => c.toLowerCase());
+  const versioni = p => IND.map(([k, n]) => [n, p['s_' + k]]);
+  function fragile() {
+    const box = d3.select('#g-fragile .chart').html('');
+    const W = larghezza('#g-fragile'), stretto = W < 520;
+    const rh = 25, m = { t: 26, r: 14, b: 8, l: stretto ? 92 : 120 };
+    const dati = ue.map(d => {
+      const v = versioni(d).map(e => e[1]);
+      return { ...d, min: Math.min(d.posizione, ...v), max: Math.max(d.posizione, ...v) };
+    }).sort((a, b) => a.posizione - b.posizione);
+    const H = m.t + m.b + rh * dati.length;
+    const svg = box.append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Per ogni paese Ue, posizione ufficiale e intervallo tra posizione migliore e peggiore nelle versioni alternative. L\'Italia, 35ª, va dal 19° al 96° posto.');
+    const x = d3.scaleLinear().domain([1, 152]).range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(dati.map(d => d.iso3)).range([m.t, H - m.b]);
+    const tk = [1, 25, 50, 75, 100, 125, 152];
+    svg.append('g').selectAll('line').data(tk).join('line').attr('x1', d => x(d)).attr('x2', d => x(d)).attr('y1', m.t - 4).attr('y2', H - m.b).attr('stroke', C.grid);
+    svg.append('g').attr('class', 'asse').selectAll('text').data(tk).join('text').attr('x', d => x(d)).attr('y', m.t - 10).attr('text-anchor', 'middle').text(d => d + 'ª');
+    const g = svg.append('g').selectAll('g').data(dati).join('g').attr('transform', d => `translate(0,${y(d.iso3) + rh / 2})`);
+    g.append('text').attr('class', 'asse').attr('x', m.l - 8).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .style('font-size', '12.5px').style('font-weight', d => d.iso3 === 'ITA' ? 700 : 400).style('fill', d => d.iso3 === 'ITA' ? C.ita : C.ink).text(d => d.paese);
+    g.append('line').attr('x1', d => x(d.min)).attr('x2', d => x(d.max)).attr('stroke', d => d.iso3 === 'ITA' ? '#efbfae' : C.blu3)
+      .attr('stroke-width', 8).attr('stroke-linecap', 'round');
+    g.append('circle').attr('cx', d => x(d.posizione)).attr('r', 5.5).attr('fill', d => d.iso3 === 'ITA' ? C.ita : C.blu).attr('stroke', '#fff').attr('stroke-width', 1.5);
+    tocco(g.append('rect').attr('x', 0).attr('width', W).attr('y', -rh / 2).attr('height', rh).attr('fill', 'transparent'),
+      d => `<b>${d.paese}</b>${riga('Classifica ufficiale', d.posizione + 'ª', 'su')}${versioni(d).map(([n, v]) => riga('Senza ' + minuscolo(n), v + 'ª')).join('')}`);
+  }
+
+  // 4. Italia nelle versioni alternative
+  function italia() {
+    const box = d3.select('#g-italia .chart').html('');
+    const W = larghezza('#g-italia');
+    const righe = [['Classifica ufficiale', ita.posizione, true], ...versioni(ita).map(([n, v]) => ['Senza: ' + minuscolo(n), v, false])]
+      .sort((a, b) => a[1] - b[1]);
+    const rh = 50, m = { t: 22, r: 40, b: 6, l: 8 }, H = m.t + m.b + rh * righe.length;
+    const svg = box.append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'L\'Italia è 35ª nella classifica ufficiale; senza habitat sarebbe 19ª, senza aria e acqua 21ª, senza aree protette 92ª, senza spazi pubblici 96ª.');
+    const x = d3.scaleLinear().domain([1, 152]).range([m.l, W - m.r]);
+    const tk = [1, 50, 100, 152];
+    svg.append('g').selectAll('line').data(tk).join('line').attr('x1', d => x(d)).attr('x2', d => x(d)).attr('y1', m.t - 4).attr('y2', H - m.b).attr('stroke', C.grid);
+    svg.append('g').attr('class', 'asse').selectAll('text').data(tk).join('text').attr('x', d => x(d)).attr('y', m.t - 10)
+      .attr('text-anchor', (d, i) => i === 0 ? 'start' : i === tk.length - 1 ? 'end' : 'middle').text(d => d + 'ª');
+    const g = svg.append('g').selectAll('g').data(righe).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rh})`);
+    g.append('text').attr('x', m.l).attr('y', 16).style('font-size', '12.5px').style('font-weight', d => d[2] ? 700 : 500)
+      .style('fill', d => d[2] ? C.ita : C.ink).text(d => d[0]);
+    g.append('line').attr('x1', x(1)).attr('x2', d => x(d[1])).attr('y1', 33).attr('y2', 33).attr('stroke', d => d[2] ? '#efbfae' : C.blu3).attr('stroke-width', 3);
+    g.append('circle').attr('cx', d => x(d[1])).attr('cy', 33).attr('r', 6.5).attr('fill', d => d[2] ? C.ita : C.blu).attr('stroke', '#fff').attr('stroke-width', 1.5);
+    g.append('text').attr('x', d => x(d[1]) + 11).attr('y', 33).attr('dy', '0.35em').style('font-size', '13px').style('font-weight', 700)
+      .style('fill', C.ink).text(d => d[1] + 'ª');
+  }
+
+  // 5. Italia nell'Ue, indicatore per indicatore
+  d3.select('#cerca-ue').selectAll('option.p').data(ue.filter(d => d.iso3 !== 'ITA').sort((a, b) => a.paese.localeCompare(b.paese, 'it')))
+    .join('option').attr('class', 'p').attr('value', d => d.iso3).text(d => d.paese);
+  d3.select('#cerca-ue').on('change', function () { confronto = this.value; europa(); });
+  const posUe = (p, k) => 1 + ue.filter(d => d['idx_' + k] > p['idx_' + k]).length;
+  function europa() {
+    const altro = ue.find(d => d.iso3 === confronto);
+    d3.select('#leg-ue').html(`<span><i style="background:${C.ita}"></i>Italia</span>` + (altro ? `<span><i style="background:${C.blu}"></i>${altro.paese}</span>` : '') +
+      `<span><i style="background:${C.sabbia}"></i>Altri paesi Ue</span>`);
+    const box = d3.select('#g-ue .chart').html('');
+    const W = larghezza('#g-ue');
+    const righe = IND.map(([k, n]) => ({ k, n, pos: posUe(ita, k) })).sort((a, b) => a.pos - b.pos);
+    const rh = 62, m = { t: 6, r: 16, b: 26, l: 8 }, H = m.t + m.b + rh * righe.length;
+    const svg = box.append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Punteggio dei paesi Ue nei sei indicatori. L\'Italia è nona per spazi pubblici e 25ª su 27 per aria e acqua pulite.');
+    const x = d3.scaleLinear().domain([0, 1]).range([m.l + 6, W - m.r]);
+    svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', d => x(d)).attr('x2', d => x(d)).attr('y1', m.t + 20).attr('y2', H - m.b).attr('stroke', C.grid);
+    svg.append('g').attr('class', 'asse').selectAll('text').data(x.ticks(5)).join('text').attr('x', d => x(d)).attr('y', H - 8).attr('text-anchor', 'middle').text(d => dec(d, 1));
+    const g = svg.append('g').selectAll('g').data(righe).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rh})`);
+    g.append('text').attr('x', m.l).attr('y', 14).style('font-size', '12.5px').style('font-weight', 600).style('fill', C.ink)
+      .text(d => `${d.n} (${d.pos}ª)`);
+    g.append('line').attr('x1', x(0)).attr('x2', x(1)).attr('y1', 38).attr('y2', 38).attr('stroke', C.grid).attr('stroke-width', 1);
+    g.each(function (r) {
+      const ordine = ue.slice().sort((a, b) => (a.iso3 === 'ITA' || a.iso3 === confronto) - (b.iso3 === 'ITA' || b.iso3 === confronto));
+      d3.select(this).selectAll('circle').data(ordine).join('circle').attr('cx', d => x(d['idx_' + r.k])).attr('cy', 38)
+        .attr('r', d => d.iso3 === 'ITA' || d.iso3 === confronto ? 7 : 5.5)
+        .attr('fill', d => d.iso3 === 'ITA' ? C.ita : d.iso3 === confronto ? C.blu : C.sabbia)
+        .attr('fill-opacity', d => d.iso3 === 'ITA' || d.iso3 === confronto ? 1 : 0.7).attr('stroke', '#fff').attr('stroke-width', 1);
+      // il tooltip mostra il paese più vicino al puntatore
+      const vicino = ev => { const [px] = d3.pointer(ev, this); return d3.least(ue, d => Math.abs(x(d['idx_' + r.k]) - px)); };
+      const html = d => `<b>${d.paese}</b>${riga(r.n, dec(d['idx_' + r.k]))}${riga('Posizione nell\'Ue', posUe(d, r.k) + 'ª su 27')}`;
+      d3.select(this).append('rect').attr('x', 0).attr('width', W).attr('y', 20).attr('height', 36).attr('fill', 'transparent')
+        .on('mousemove', ev => mostra(ev, html(vicino(ev)))).on('mouseleave', nascondi)
+        .on('touchstart', ev => mostra(ev.touches[0], html(vicino(ev.touches[0]))), { passive: true });
+    });
+  }
+
+  const tutti = () => { reddito(); gruppi(); fragile(); italia(); europa(); };
+  tutti();
+  let ultima = document.querySelector('main').clientWidth, attesa;
+  new ResizeObserver(() => {
+    const w = document.querySelector('main').clientWidth;
+    if (w === ultima) return;
+    ultima = w; clearTimeout(attesa); attesa = setTimeout(tutti, 150);
+  }).observe(document.querySelector('main'));
+});
+addEventListener('scroll', nascondi, { passive: true });
+</script>
+</body>
+</html>
