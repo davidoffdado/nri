@@ -1,6 +1,34 @@
 # Nature Relationship Index
 
 Grafici interattivi su dati Undp (Human Development Report 2026, https://nri.hdr.undp.org/).
-I dati in `dati/` sono generati da `4_sito.R` nella cartella del progetto.
+Pagina: https://davidoffdado.github.io/nri/
 
 Grafici: David Ruffini.
+
+## Come modificarli
+
+1. In VS Code: File > Apri cartella > `Desktop/In corso/natura_disuguaglianze/sito`.
+2. Si modifica solo `index.html`.
+3. Anteprima: con l'estensione Live Server, clic destro su `index.html` > Open with Live Server. Aprire il file con doppio clic non funziona, perché il browser non lascia leggere i dati in `dati/` da un file locale.
+4. Pubblicazione: pannello Controllo del codice sorgente > messaggio > Commit > Sincronizza modifiche. Dopo circa un minuto la pagina online è aggiornata, e con lei gli iframe già incorporati.
+
+## Dove sono le cose in index.html
+
+- Titoli, sottotitoli e note: nelle `<section class="grafico">`, dentro `<h2>`, `<p class="sub">` e `<p class="nota">`.
+- Firma "Grafico: David Ruffini.": la aggiunge il CSS (`section.grafico > p.nota:last-of-type::after`), non va scritta nelle note.
+- Colori e font: blocco `:root` in cima. I colori dei grafici sono ripetuti nello script in `const C = { ... }`: se ne cambi uno, cambialo in tutti e due i punti.
+- Paesi con l'etichetta nello scatter: `const evid = ...`, con i codici a tre lettere (ITA, FIN...).
+- Nomi degli indicatori: `const IND = [ ... ]`.
+- Altezze iniziali degli iframe: `const ALTEZZE = { ... }`. Poi l'altezza si adatta da sola, se la pagina che ospita il grafico accetta lo `<script>` incluso nel codice.
+
+## Grafici singoli (iframe)
+
+Ogni grafico si apre da solo con `?g=`: `reddito`, `gruppi`, `fragile`, `italia`, `ue`.
+Il codice da incollare si copia con il pulsante sotto ogni grafico.
+
+## Dati
+
+I file in `dati/` non vanno modificati a mano: li genera `4_sito.R` nella cartella del progetto (prima vanno lanciati `1_dati.R` e `3_sensibilita.R`). Dopo averli rigenerati: commit e sincronizza, come sopra.
+
+- `paesi.csv`: 152 paesi con punteggio, posizione, reddito pro capite, appartenenza all'Ue, i sei indicatori (`idx_`) e la posizione in ognuna delle sei versioni senza un indicatore (`s_`).
+- `gruppi.csv`: mediane dei quattro gruppi di reddito da 38 paesi.
