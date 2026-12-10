@@ -5,19 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nature Relationship Index, grafici</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <style>
   :root {
     color-scheme: light;
-    --ink: #1a171b; --ink2: #555555; --muted: #7a7672;
-    --blu: #234357; --blu2: #356e89; --blu3: #b9cfdb;
-    --sabbia: #d1c0af; --sabbia2: #ad9a88; --carta: #f6eee6;
-    --ita: #c4441c; --grid: #ece0d4; --bg: #ffffff;
+    --ink: #0f0f0f; --ink2: #3d3d3d; --muted: #6f6f6f;
+    --blu: #003c7f; --blu2: #4c7aa9; --blu3: #c3d3e6;
+    --sabbia: #dcc6b1; --sabbia2: #b39a85; --carta: #fff5ec;
+    --ita: #a60c2a; --grid: #f5e5d5; --bg: #ffffff;
     --serif: "sole_headline", Georgia, Times, "Times New Roman", serif;
-    --sans: "Montserrat", Arial, "Helvetica Neue", Helvetica, sans-serif;
+    --sans: "SoleSans", Arial, "Helvetica Neue", Helvetica, sans-serif;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
@@ -40,7 +37,7 @@
   .legenda span { display: inline-flex; align-items: center; gap: 6px; }
   .legenda i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
   .legenda i.barra { width: 18px; height: 6px; border-radius: 3px; }
-  #tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid var(--sabbia); box-shadow: 0 3px 10px rgba(35,67,87,.12);
+  #tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid var(--sabbia); box-shadow: 0 3px 10px rgba(0,60,127,.12);
          padding: 8px 10px; font-size: 13px; line-height: 1.4; max-width: min(270px, calc(100vw - 16px)); opacity: 0; transition: opacity .1s; z-index: 10; }
   #tip b { display: block; margin-bottom: 3px; font-size: 13.5px; }
   #tip .r { display: flex; justify-content: space-between; gap: 14px; color: var(--ink2); }
@@ -148,7 +145,7 @@ if (scelto) {
   });
 }
 
-const C = { ink: '#1a171b', ink2: '#555555', blu: '#234357', blu2: '#356e89', blu3: '#b9cfdb', sabbia: '#d1c0af', sabbia2: '#ad9a88', ita: '#c4441c', grid: '#ece0d4' };
+const C = { ink: '#0f0f0f', ink2: '#3d3d3d', blu: '#003c7f', blu2: '#4c7aa9', blu3: '#c3d3e6', sabbia: '#dcc6b1', sabbia2: '#b39a85', ita: '#a60c2a', grid: '#f5e5d5' };
 const IND = [
   ['spazio_urbano', 'Spazi pubblici in città'],
   ['paesaggi', 'Habitat dove si vive'],
@@ -260,7 +257,7 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
     const g = svg.append('g').selectAll('g').data(dati).join('g').attr('transform', d => `translate(0,${y(d.iso3) + rh / 2})`);
     g.append('text').attr('class', 'asse').attr('x', m.l - 8).attr('dy', '0.35em').attr('text-anchor', 'end')
       .style('font-size', '12.5px').style('font-weight', d => d.iso3 === 'ITA' ? 700 : 400).style('fill', d => d.iso3 === 'ITA' ? C.ita : C.ink).text(d => d.paese);
-    g.append('line').attr('x1', d => x(d.min)).attr('x2', d => x(d.max)).attr('stroke', d => d.iso3 === 'ITA' ? '#efbfae' : C.blu3)
+    g.append('line').attr('x1', d => x(d.min)).attr('x2', d => x(d.max)).attr('stroke', d => d.iso3 === 'ITA' ? '#ebc2c8' : C.blu3)
       .attr('stroke-width', 8).attr('stroke-linecap', 'round');
     g.append('circle').attr('cx', d => x(d.posizione)).attr('r', 5.5).attr('fill', d => d.iso3 === 'ITA' ? C.ita : C.blu).attr('stroke', '#fff').attr('stroke-width', 1.5);
     tocco(g.append('rect').attr('x', 0).attr('width', W).attr('y', -rh / 2).attr('height', rh).attr('fill', 'transparent'),
@@ -284,7 +281,7 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
     const g = svg.append('g').selectAll('g').data(righe).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rh})`);
     g.append('text').attr('x', m.l).attr('y', 16).style('font-size', '12.5px').style('font-weight', d => d[2] ? 700 : 500)
       .style('fill', d => d[2] ? C.ita : C.ink).text(d => d[0]);
-    g.append('line').attr('x1', x(1)).attr('x2', d => x(d[1])).attr('y1', 33).attr('y2', 33).attr('stroke', d => d[2] ? '#efbfae' : C.blu3).attr('stroke-width', 3);
+    g.append('line').attr('x1', x(1)).attr('x2', d => x(d[1])).attr('y1', 33).attr('y2', 33).attr('stroke', d => d[2] ? '#ebc2c8' : C.blu3).attr('stroke-width', 3);
     g.append('circle').attr('cx', d => x(d[1])).attr('cy', 33).attr('r', 6.5).attr('fill', d => d[2] ? C.ita : C.blu).attr('stroke', '#fff').attr('stroke-width', 1.5);
     g.append('text').attr('x', d => x(d[1]) + 11).attr('y', 33).attr('dy', '0.35em').style('font-size', '13px').style('font-weight', 700)
       .style('fill', C.ink).text(d => d[1] + 'ª');
