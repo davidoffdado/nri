@@ -32,3 +32,9 @@ I file in `dati/` non vanno modificati a mano: li genera `4_sito.R` nella cartel
 
 - `paesi.csv`: 152 paesi con punteggio, posizione, reddito pro capite, appartenenza all'Ue, i sei indicatori (`idx_`) e la posizione in ognuna delle sei versioni senza un indicatore (`s_`).
 - `gruppi.csv`: mediane dei quattro gruppi di reddito da 38 paesi.
+
+## Immagini per i social
+
+Con `&social=1` (per esempio `?g=reddito&social=1`) il grafico si apre in un riquadro 540x675, senza menu, pensato per uno screenshot a 2x: 1080x1350, formato 4:5 di Instagram. Le immagini sono in `grafici/social/` nella cartella del progetto. Per rifarle, con la pagina aperta in Live Server, da Git Bash (cambiando la porta se serve):
+
+    "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --hide-scrollbars --force-device-scale-factor=2 --virtual-time-budget=8000 --window-size=540,675 --screenshot=reddito.png "http://127.0.0.1:5500/?g=reddito&social=1"

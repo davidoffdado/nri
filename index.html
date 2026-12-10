@@ -60,6 +60,15 @@
   body.embed main { padding: 4px 8px 8px; max-width: none; }
   body.embed h1, body.embed .intro, body.embed .incorpora, body.embed section.grafico:not(.attivo) { display: none; }
   body.embed section.grafico { margin: 0; }
+  body.social main { width: 540px; height: 675px; padding: 30px 28px 22px; overflow: hidden; }
+  body.social section.grafico.attivo { display: flex; flex-direction: column; height: 100%; }
+  body.social section.grafico .chart { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+  body.social section.grafico .pannelli { flex: 1 1 auto; align-content: center; gap: 12px; }
+  body.social .riga { height: 26px; }
+  body.social .pannello h3 { margin-bottom: 4px; }
+  body.social .comandi { display: none; }
+  body.social h2 { font-size: 25px; }
+  body.social .nota { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -120,6 +129,8 @@ const ALTEZZE = { reddito: 660, gruppi: 560, fragile: 960, italia: 600, ue: 720 
 const scelto = GRAFICI[new URLSearchParams(location.search).get('g')];
 if (scelto) {
   document.body.classList.add('embed');
+  // &social=1: riquadro 540x675 per le immagini statiche (screenshot a 2x = 1080x1350)
+  if (new URLSearchParams(location.search).get('social')) document.body.classList.add('social');
   document.getElementById(scelto).classList.add('attivo');
   const invia = () => parent.postMessage({ nriAltezza: Math.ceil(document.querySelector('main').getBoundingClientRect().height), nriGrafico: scelto }, '*');
   new ResizeObserver(invia).observe(document.querySelector('main'));
@@ -241,7 +252,8 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
   function fragile() {
     const box = d3.select('#g-fragile .chart').html('');
     const W = larghezza('#g-fragile'), stretto = W < 520;
-    const rh = 25, m = { t: 26, r: 14, b: 8, l: stretto ? 92 : 120 };
+    const soc = document.body.classList.contains('social');
+    const rh = soc ? 14.5 : 25, m = { t: 26, r: 14, b: 8, l: stretto ? 92 : 120 };
     const dati = ue.map(d => {
       const v = versioni(d).map(e => e[1]);
       return { ...d, min: Math.min(d.posizione, ...v), max: Math.max(d.posizione, ...v) };
@@ -256,10 +268,10 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
     svg.append('g').attr('class', 'asse').selectAll('text').data(tk).join('text').attr('x', d => x(d)).attr('y', m.t - 10).attr('text-anchor', 'middle').text(d => d + 'ª');
     const g = svg.append('g').selectAll('g').data(dati).join('g').attr('transform', d => `translate(0,${y(d.iso3) + rh / 2})`);
     g.append('text').attr('class', 'asse').attr('x', m.l - 8).attr('dy', '0.35em').attr('text-anchor', 'end')
-      .style('font-size', '12.5px').style('font-weight', d => d.iso3 === 'ITA' ? 700 : 400).style('fill', d => d.iso3 === 'ITA' ? C.ita : C.ink).text(d => d.paese);
+      .style('font-size', soc ? '11px' : '12.5px').style('font-weight', d => d.iso3 === 'ITA' ? 700 : 400).style('fill', d => d.iso3 === 'ITA' ? C.ita : C.ink).text(d => d.paese);
     g.append('line').attr('x1', d => x(d.min)).attr('x2', d => x(d.max)).attr('stroke', d => d.iso3 === 'ITA' ? '#ebc2c8' : C.blu3)
-      .attr('stroke-width', 8).attr('stroke-linecap', 'round');
-    g.append('circle').attr('cx', d => x(d.posizione)).attr('r', 5.5).attr('fill', d => d.iso3 === 'ITA' ? C.ita : C.blu).attr('stroke', '#fff').attr('stroke-width', 1.5);
+      .attr('stroke-width', soc ? 6 : 8).attr('stroke-linecap', 'round');
+    g.append('circle').attr('cx', d => x(d.posizione)).attr('r', soc ? 4.5 : 5.5).attr('fill', d => d.iso3 === 'ITA' ? C.ita : C.blu).attr('stroke', '#fff').attr('stroke-width', 1.5);
     tocco(g.append('rect').attr('x', 0).attr('width', W).attr('y', -rh / 2).attr('height', rh).attr('fill', 'transparent'),
       d => `<b>${d.paese}</b>${riga('Classifica ufficiale', d.posizione + 'ª', 'su')}${versioni(d).map(([n, v]) => riga('Senza ' + minuscolo(n), v + 'ª')).join('')}`);
   }
