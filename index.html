@@ -140,7 +140,7 @@ if (scelto) {
     const titolo = document.querySelector(`#${id} h2`).textContent.replace(/"/g, '&quot;');
     const codice =
 `<iframe id="nri-${nome}" src="${BASE}?g=${nome}" title="${titolo}" width="100%" height="${ALTEZZE[nome]}" style="border:0;width:100%" scrolling="no" loading="lazy"></iframe>
-<script>addEventListener("message",function(e){if(e.data&&e.data.nriGrafico==="${id}"){document.getElementById("nri-${nome}").style.height=e.data.nriAltezza+"px"}});<\/script>`;
+<script>(function(){var f=document.getElementById("nri-${nome}"),p=f.parentNode;function a(h){f.style.height=h+"px";f.style.position="static";if(/embed/.test(p.className)){p.style.padding="0";p.style.height="auto"}}a(f.getAttribute("height"));addEventListener("message",function(e){if(e.data&&e.data.nriGrafico==="${id}")a(e.data.nriAltezza)})})();<\/script>`;
     const box = document.createElement('div');
     box.className = 'incorpora';
     box.innerHTML = '<button type="button">Copia il codice iframe</button><textarea readonly aria-label="Codice iframe"></textarea>';
