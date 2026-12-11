@@ -61,7 +61,9 @@
   body.embed h1, body.embed .intro, body.embed .incorpora, body.embed section.grafico:not(.attivo) { display: none; }
   body.embed section.grafico { margin: 0; }
   /* negli iframe sfondo trasparente: si vede il beige del Sole (#f5e5d5); aloni e contorni dei punti prendono quel colore */
-  body.embed:not(.social) { --bg: transparent; --alone: #f5e5d5; }
+  body.embed:not(.social) { --bg: transparent; --alone: #f5e5d5; --grid: #e3ccb6; }
+  /* la pagina principale ha il beige del Sole, per vedere i grafici come nell'articolo */
+  body:not(.embed) { --bg: #f5e5d5; --alone: #f5e5d5; --grid: #e3ccb6; }
   body.social main { width: 540px; height: 675px; padding: 30px 28px 22px; overflow: hidden; }
   body.social section.grafico.attivo { display: flex; flex-direction: column; height: 100%; }
   body.social section.grafico .chart { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
@@ -159,8 +161,8 @@ if (scelto) {
 }
 
 const C = { ink: '#0f0f0f', ink2: '#3d3d3d', blu: '#003c7f', blu2: '#4c7aa9', blu3: '#c3d3e6', sabbia: '#dcc6b1', sabbia2: '#b39a85', ita: '#a60c2a', grid: '#f5e5d5' };
-// negli iframe (sfondo beige del Sole) la griglia è più scura, se no sparisce, e i contorni dei punti sono beige
-const SOLE = document.body.classList.contains('embed') && !document.body.classList.contains('social');
+// beige del Sole (negli iframe e nella pagina principale): griglia più scura, se no sparisce, e contorni dei punti beige. Le immagini social restano bianche
+const SOLE = !document.body.classList.contains('social');
 if (SOLE) C.grid = '#e3ccb6';
 C.alone = SOLE ? '#f5e5d5' : '#fff';
 const IND = [
