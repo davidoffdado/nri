@@ -12,7 +12,7 @@
     --ink: #0f0f0f; --ink2: #3d3d3d; --muted: #6f6f6f;
     --blu: #003c7f; --blu2: #4c7aa9; --blu3: #c3d3e6;
     --sabbia: #dcc6b1; --sabbia2: #b39a85; --carta: #fff5ec;
-    --ita: #a60c2a; --grid: #f5e5d5; --bg: #ffffff;
+    --ita: #a60c2a; --grid: #f5e5d5; --bg: #ffffff; --alone: #ffffff;
     --serif: "sole_headline", Georgia, Times, "Times New Roman", serif;
     --sans: "SoleSans", Arial, "Helvetica Neue", Helvetica, sans-serif;
   }
@@ -30,7 +30,7 @@
   svg text { font-family: var(--sans); }
   .asse text { fill: var(--ink2); font-size: 12px; }
   .asse-titolo { fill: var(--ink2); font-size: 12px; }
-  .etich { font-size: 12px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  .etich { font-size: 12px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--alone); stroke-width: 3px; stroke-linejoin: round; }
   .comandi { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 10px; font-size: 13px; color: var(--ink2); }
   .comandi select { font: 500 13px var(--sans); padding: 6px 8px; border: 1px solid var(--sabbia2); background: #fff; color: var(--ink); border-radius: 0; }
   .legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink2); margin: 0 0 8px; }
@@ -60,6 +60,8 @@
   body.embed main { padding: 4px 8px 8px; max-width: none; }
   body.embed h1, body.embed .intro, body.embed .incorpora, body.embed section.grafico:not(.attivo) { display: none; }
   body.embed section.grafico { margin: 0; }
+  /* negli iframe sfondo trasparente: si vede il beige del Sole (#f5e5d5); aloni e contorni dei punti prendono quel colore */
+  body.embed:not(.social) { --bg: transparent; --alone: #f5e5d5; }
   body.social main { width: 540px; height: 675px; padding: 30px 28px 22px; overflow: hidden; }
   body.social section.grafico.attivo { display: flex; flex-direction: column; height: 100%; }
   body.social section.grafico .chart { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
@@ -139,8 +141,10 @@ if (scelto) {
   Object.entries(GRAFICI).forEach(([nome, id]) => {
     const titolo = document.querySelector(`#${id} h2`).textContent.replace(/"/g, '&quot;');
     const codice =
-`<iframe id="nri-${nome}" src="${BASE}?g=${nome}" title="${titolo}" width="100%" height="${ALTEZZE[nome]}" style="border:0;width:100%" scrolling="no" loading="lazy"></iframe>
-<script>(function(){var f=document.getElementById("nri-${nome}"),p=f.parentNode;function a(h){f.style.height=h+"px";f.style.position="static";if(/embed/.test(p.className)){p.style.padding="0";p.style.height="auto"}}a(f.getAttribute("height"));addEventListener("message",function(e){if(e.data&&e.data.nriGrafico==="${id}")a(e.data.nriAltezza)})})();<\/script>`;
+// Come Datawrapper: un div e uno script che ci crea dentro l'iframe nel browser.
+// Così WordPress non vede l'iframe e non lo chiude nel suo embed-container 16:9, che lo tagliava.
+`<div id="nri-${nome}" data-titolo="${titolo}" style="min-height:${ALTEZZE[nome]}px"></div>
+<script>(function(){var d=document.getElementById("nri-${nome}"),f=document.createElement("iframe");f.src="${BASE}?g=${nome}";f.title=d.getAttribute("data-titolo");f.setAttribute("scrolling","no");f.setAttribute("allowtransparency","true");f.style.cssText="display:block;border:0;width:100%;height:${ALTEZZE[nome]}px;background:transparent";d.appendChild(f);addEventListener("message",function(e){if(e.source===f.contentWindow&&e.data&&e.data.nriGrafico==="${id}"){f.style.height=e.data.nriAltezza+"px";d.style.minHeight="0"}})})();<\/script>`;
     const box = document.createElement('div');
     box.className = 'incorpora';
     box.innerHTML = '<button type="button">Copia il codice iframe</button><textarea readonly aria-label="Codice iframe"></textarea>';
@@ -157,6 +161,10 @@ if (scelto) {
 }
 
 const C = { ink: '#0f0f0f', ink2: '#3d3d3d', blu: '#003c7f', blu2: '#4c7aa9', blu3: '#c3d3e6', sabbia: '#dcc6b1', sabbia2: '#b39a85', ita: '#a60c2a', grid: '#f5e5d5' };
+// negli iframe (sfondo beige del Sole) la griglia è più scura, se no sparisce, e i contorni dei punti sono beige
+const SOLE = document.body.classList.contains('embed') && !document.body.classList.contains('social');
+if (SOLE) C.grid = '#e3ccb6';
+C.alone = SOLE ? '#f5e5d5' : '#fff';
 const IND = [
   ['spazio_urbano', 'Spazi pubblici in città'],
   ['paesaggi', 'Habitat dove si vive'],
@@ -215,7 +223,7 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
     tocco(svg.append('g').selectAll('circle').data(ordinati).join('circle')
       .attr('cx', d => x(d.rnl_pc)).attr('cy', d => y(d.nri))
       .attr('r', d => d.iso3 === 'ITA' || d.iso3 === cercato ? 6.5 : colore(d) === C.sabbia ? 4.2 : 5.2)
-      .attr('fill', colore).attr('fill-opacity', d => colore(d) === C.sabbia ? 0.75 : 1).attr('stroke', '#fff').attr('stroke-width', 1),
+      .attr('fill', colore).attr('fill-opacity', d => colore(d) === C.sabbia ? 0.75 : 1).attr('stroke', C.alone).attr('stroke-width', 1),
       d => `<b>${d.paese}</b>${riga('Posizione', d.posizione + 'ª su 152')}${riga('Punteggio', dec(d.nri))}${riga('Reddito pro capite', int(d.rnl_pc) + ' $')}`);
     const etichette = P.filter(d => evid.includes(d.iso3) || d.iso3 === cercato);
     svg.append('g').selectAll('text').data(etichette).join('text').attr('class', 'etich')
@@ -271,7 +279,7 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
       .style('font-size', soc ? '11px' : '12.5px').style('font-weight', d => d.iso3 === 'ITA' ? 700 : 400).style('fill', d => d.iso3 === 'ITA' ? C.ita : C.ink).text(d => d.paese);
     g.append('line').attr('x1', d => x(d.min)).attr('x2', d => x(d.max)).attr('stroke', d => d.iso3 === 'ITA' ? '#ebc2c8' : C.blu3)
       .attr('stroke-width', soc ? 6 : 8).attr('stroke-linecap', 'round');
-    g.append('circle').attr('cx', d => x(d.posizione)).attr('r', soc ? 4.5 : 5.5).attr('fill', d => d.iso3 === 'ITA' ? C.ita : C.blu).attr('stroke', '#fff').attr('stroke-width', 1.5);
+    g.append('circle').attr('cx', d => x(d.posizione)).attr('r', soc ? 4.5 : 5.5).attr('fill', d => d.iso3 === 'ITA' ? C.ita : C.blu).attr('stroke', C.alone).attr('stroke-width', 1.5);
     tocco(g.append('rect').attr('x', 0).attr('width', W).attr('y', -rh / 2).attr('height', rh).attr('fill', 'transparent'),
       d => `<b>${d.paese}</b>${riga('Classifica ufficiale', d.posizione + 'ª', 'su')}${versioni(d).map(([n, v]) => riga('Senza ' + minuscolo(n), v + 'ª')).join('')}`);
   }
@@ -294,7 +302,7 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
     g.append('text').attr('x', m.l).attr('y', 16).style('font-size', '12.5px').style('font-weight', d => d[2] ? 700 : 500)
       .style('fill', d => d[2] ? C.ita : C.ink).text(d => d[0]);
     g.append('line').attr('x1', x(1)).attr('x2', d => x(d[1])).attr('y1', 33).attr('y2', 33).attr('stroke', d => d[2] ? '#ebc2c8' : C.blu3).attr('stroke-width', 3);
-    g.append('circle').attr('cx', d => x(d[1])).attr('cy', 33).attr('r', 6.5).attr('fill', d => d[2] ? C.ita : C.blu).attr('stroke', '#fff').attr('stroke-width', 1.5);
+    g.append('circle').attr('cx', d => x(d[1])).attr('cy', 33).attr('r', 6.5).attr('fill', d => d[2] ? C.ita : C.blu).attr('stroke', C.alone).attr('stroke-width', 1.5);
     g.append('text').attr('x', d => x(d[1]) + 11).attr('y', 33).attr('dy', '0.35em').style('font-size', '13px').style('font-weight', 700)
       .style('fill', C.ink).text(d => d[1] + 'ª');
   }
@@ -326,7 +334,7 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
       d3.select(this).selectAll('circle').data(ordine).join('circle').attr('cx', d => x(d['idx_' + r.k])).attr('cy', 38)
         .attr('r', d => d.iso3 === 'ITA' || d.iso3 === confronto ? 7 : 5.5)
         .attr('fill', d => d.iso3 === 'ITA' ? C.ita : d.iso3 === confronto ? C.blu : C.sabbia)
-        .attr('fill-opacity', d => d.iso3 === 'ITA' || d.iso3 === confronto ? 1 : 0.7).attr('stroke', '#fff').attr('stroke-width', 1);
+        .attr('fill-opacity', d => d.iso3 === 'ITA' || d.iso3 === confronto ? 1 : 0.7).attr('stroke', C.alone).attr('stroke-width', 1);
       // il tooltip mostra il paese più vicino al puntatore
       const vicino = ev => { const [px] = d3.pointer(ev, this); return d3.least(ue, d => Math.abs(x(d['idx_' + r.k]) - px)); };
       const html = d => `<b>${d.paese}</b>${riga(r.n, dec(d['idx_' + r.k]))}${riga('Posizione nell\'Ue', posUe(d, r.k) + 'ª su 27')}`;
