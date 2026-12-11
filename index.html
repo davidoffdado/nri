@@ -129,12 +129,13 @@ const ALTEZZE = { reddito: 660, gruppi: 560, fragile: 960, italia: 600, ue: 720 
 
 // Con ?g=nome la pagina mostra un solo grafico e manda la sua altezza alla pagina che la ospita
 const scelto = GRAFICI[new URLSearchParams(location.search).get('g')];
+let invia = () => {};
 if (scelto) {
   document.body.classList.add('embed');
   // &social=1: riquadro 540x675 per le immagini statiche (screenshot a 2x = 1080x1350)
   if (new URLSearchParams(location.search).get('social')) document.body.classList.add('social');
   document.getElementById(scelto).classList.add('attivo');
-  const invia = () => parent.postMessage({ nriAltezza: Math.ceil(document.querySelector('main').getBoundingClientRect().height), nriGrafico: scelto }, '*');
+  invia = () => parent.postMessage({ nriAltezza: Math.ceil(document.querySelector('main').getBoundingClientRect().height), nriGrafico: scelto }, '*');
   new ResizeObserver(invia).observe(document.querySelector('main'));
   addEventListener('load', invia);
 } else {
@@ -346,11 +347,13 @@ Promise.all([d3.csv('dati/paesi.csv', d3.autoType), d3.csv('dati/gruppi.csv', d3
 
   const tutti = () => { reddito(); gruppi(); fragile(); italia(); europa(); };
   tutti();
+  // dopo il disegno l'altezza si manda anche a mano, oltre che col ResizeObserver
+  requestAnimationFrame(invia); setTimeout(invia, 500);
   let ultima = document.querySelector('main').clientWidth, attesa;
   new ResizeObserver(() => {
     const w = document.querySelector('main').clientWidth;
     if (w === ultima) return;
-    ultima = w; clearTimeout(attesa); attesa = setTimeout(tutti, 150);
+    ultima = w; clearTimeout(attesa); attesa = setTimeout(() => { tutti(); requestAnimationFrame(invia); }, 150);
   }).observe(document.querySelector('main'));
 });
 addEventListener('scroll', nascondi, { passive: true });
