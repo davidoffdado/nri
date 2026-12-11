@@ -140,12 +140,9 @@ if (scelto) {
   addEventListener('load', invia);
 } else {
   Object.entries(GRAFICI).forEach(([nome, id]) => {
-    const titolo = document.querySelector(`#${id} h2`).textContent.replace(/"/g, '&quot;');
-    const codice =
-// Come Datawrapper: un div e uno script che ci crea dentro l'iframe nel browser.
-// Così WordPress non vede l'iframe e non lo chiude nel suo embed-container 16:9, che lo tagliava.
-`<div id="nri-${nome}" data-titolo="${titolo}" style="min-height:${ALTEZZE[nome]}px"></div>
-<script>(function(){var d=document.getElementById("nri-${nome}"),f=document.createElement("iframe");f.src="${BASE}?g=${nome}";f.title=d.getAttribute("data-titolo");f.setAttribute("scrolling","no");f.setAttribute("allowtransparency","true");f.style.cssText="display:block;border:0;width:100%;height:${ALTEZZE[nome]}px;background:transparent";d.appendChild(f);addEventListener("message",function(e){if(e.source===f.contentWindow&&e.data&&e.data.nriGrafico==="${id}"){f.style.height=e.data.nriAltezza+"px";d.style.minHeight="0"}})})();<\/script>`;
+    // Come Datawrapper: un div con dentro embed.js, che crea l'iframe nel browser.
+    // Così WordPress non vede l'iframe e non lo chiude nel suo embed-container 16:9, che lo tagliava.
+    const codice = `<div id="nri-${nome}" style="min-height:${ALTEZZE[nome]}px"><script defer src="${BASE}embed.js" data-g="${nome}" data-target="#nri-${nome}" charset="utf-8"><\/script></div>`;
     const box = document.createElement('div');
     box.className = 'incorpora';
     box.innerHTML = '<button type="button">Copia il codice iframe</button><textarea readonly aria-label="Codice iframe"></textarea>';

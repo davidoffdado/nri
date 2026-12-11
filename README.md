@@ -19,12 +19,16 @@ Grafici: David Ruffini.
 - Colori e font: blocco `:root` in cima. I colori dei grafici sono ripetuti nello script in `const C = { ... }`: se ne cambi uno, cambialo in tutti e due i punti.
 - Paesi con l'etichetta nello scatter: `const evid = ...`, con i codici a tre lettere (ITA, FIN...).
 - Nomi degli indicatori: `const IND = [ ... ]`.
-- Altezze iniziali degli iframe: `const ALTEZZE = { ... }`. Poi l'altezza si adatta da sola, se la pagina che ospita il grafico accetta lo `<script>` incluso nel codice.
+- Altezze iniziali degli iframe: `const ALTEZZE = { ... }`. Poi l'altezza si adatta da sola (la gestisce `embed.js`).
 
 ## Grafici singoli (iframe)
 
 Ogni grafico si apre da solo con `?g=`: `reddito`, `gruppi`, `fragile`, `italia`, `ue`.
 Il codice da incollare si copia con il pulsante sotto ogni grafico.
+
+Il codice funziona come quello di Datawrapper: un `<div>` con dentro lo script `embed.js`, che crea l'iframe nel browser. Non si incolla un `<iframe>` diretto perché WordPress del Sole chiude ogni iframe in un `div.embed-container` pensato per YouTube (formato 16:9 fisso), che taglia i grafici. I titoli degli iframe sono in `embed.js`: se cambi un `<h2>`, cambialo anche lì.
+
+Negli iframe lo sfondo è trasparente, quindi si vede il beige del Sole (`#f5e5d5`). Per questo lì la griglia è più scura e gli aloni delle etichette e i contorni dei punti sono beige: vedi `SOLE` nello script e `body.embed:not(.social)` nel CSS. Il tooltip resta bianco.
 
 ## Dati
 
